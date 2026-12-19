@@ -327,6 +327,11 @@ function add_content($title, $tag, $url, $content, $user, $draft, $category, $ty
 // Edit content
 function edit_content($title, $tag, $url, $content, $oldfile, $revertPost, $publishDraft, $category, $type, $destination = null, $description = null, $date = null, $media = null, $autoSave = null, $field = null)
 {
+    // Check whether the file is inside the allowed directory
+    $allowedDir = getcwd() . DIRECTORY_SEPARATOR . 'content';
+    if (!isPathAllowed($oldfile, $allowedDir)) {
+        return;
+    }
     $tag = explode(',', preg_replace("/\s*,\s*/", ",", rtrim($tag, ',')));
     $tag = array_filter(array_unique($tag));
     $tagslang = "content/data/tags.lang";
@@ -437,7 +442,7 @@ function edit_content($title, $tag, $url, $content, $oldfile, $revertPost, $publ
     
     if (!is_dir($dirScheduled)) {
         mkdir($dirScheduled, 0775, true);
-    }    
+    }
 
     if (!empty($post_title) && !empty($post_tag) && !empty($post_url) && !empty($post_content)) {
 
@@ -787,6 +792,11 @@ function add_sub_page($title, $url, $content, $static, $draft, $description = nu
 // Edit static page and sub page
 function edit_page($title, $url, $content, $oldfile, $revertPage, $publishDraft, $destination = null, $description = null, $static = null, $autoSave = null, $field = null)
 {
+    // Check whether the file is inside the allowed directory
+    $allowedDir = getcwd() . DIRECTORY_SEPARATOR . 'content';
+    if (!isPathAllowed($oldfile, $allowedDir)) {
+        return;
+    }
     $dir = pathinfo($oldfile, PATHINFO_DIRNAME);
     $fn = explode('.', pathinfo($oldfile, PATHINFO_FILENAME));
     if (isset($fn[1])) {
@@ -1118,23 +1128,9 @@ function delete_post($file, $destination)
     $role = user('role', $user);
     $arr = explode('/', $file);
     
-    // realpath resolves all traversal operations like ../
-    $realFilePath = realpath($file);
-
-    // realpath returns an empty string if the file does not exist
-    if ($realFilePath == '') {
-        return;
-    }
-
-    // get the current project working directory
-    $cwd = getcwd();
-
-    // content directory relative to the current project working directory
-    $contentDir = $cwd . DIRECTORY_SEPARATOR . 'content';
-
-    // if the file path does not start with $contentDir, it means its accessing
-    // files in folders other than content
-    if (strpos($realFilePath, $contentDir) !== 0) {
+    // Check whether the file is inside the allowed directory
+    $allowedDir = getcwd() . DIRECTORY_SEPARATOR . 'content';
+    if (!isPathAllowed($file, $allowedDir)) {
         return;
     }
 
@@ -1168,23 +1164,9 @@ function delete_page($file, $destination)
     $user = $_SESSION[site_url()]['user'];
     $role = user('role', $user);
     
-    // realpath resolves all traversal operations like ../
-    $realFilePath = realpath($file);
-
-    // realpath returns an empty string if the file does not exist
-    if ($realFilePath == '') {
-        return;
-    }
-
-    // get the current project working directory
-    $cwd = getcwd();
-
-    // content directory relative to the current project working directory
-    $contentDir = $cwd . DIRECTORY_SEPARATOR . 'content';
-
-    // if the file path does not start with $contentDir, it means its accessing
-    // files in folders other than content
-    if (strpos($realFilePath, $contentDir) !== 0) {
+    // Check whether the file is inside the allowed directory
+    $allowedDir = getcwd() . DIRECTORY_SEPARATOR . 'content';
+    if (!isPathAllowed($file, $allowedDir)) {
         return;
     }
 
@@ -1977,4 +1959,28 @@ function add_search_index($id, $content)
             save_json_pretty($filename, $search);
         }
     }
+}
+
+function isPathAllowed($file, $allowedDir)
+{
+    // Resolve the actual file and directory paths
+    $realFilePath = realpath($file);
+    $realAllowedDir = realpath($allowedDir);
+
+    // Return false if either path does not exist
+    if ($realFilePath === false || $realAllowedDir === false) {
+        return false;
+    }
+
+    // Ensure the allowed path is a directory
+    if (!is_dir($realAllowedDir)) {
+        return false;
+    }
+
+    // Add directory separator to prevent partial matches
+    $realAllowedDir = rtrim($realAllowedDir, DIRECTORY_SEPARATOR)
+        . DIRECTORY_SEPARATOR;
+
+    // Check whether the file is inside the allowed directory
+    return strpos($realFilePath, $realAllowedDir) === 0;
 }
