@@ -190,7 +190,7 @@ function save_theme_config($data = array(), $new = array(), $theme = null)
 function get_search_query()
 {
     if (isset($_GET['search'])) {
-        $search = _h($_GET['search']);
+        $search = $_GET['search'];
         $url = site_url() . 'search/' . trim($search);
         header("Location: $url");
         die;
