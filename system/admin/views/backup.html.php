@@ -6,8 +6,8 @@ if (login()) {
         $file = _h($_GET['file']);
         $file = preg_replace('/\/|\\\\/','0',$file);
         if (!empty($file)) {
-            if (!isPathAllowed($file, $allowedDir)) {
-               unlink("backup/$file");
+            if (isPathAllowed('backup/' . $file, $allowedDir)) {
+                unlink("backup/$file");
             }
         }
     }
