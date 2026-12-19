@@ -3006,7 +3006,7 @@ function not_found($request = null)
         'title' => generate_title('is_default', i18n('This_page_doesnt_exist')),
         'description' => i18n('This_page_doesnt_exist'),
         'canonical' => site_url(),
-        'metatags' => generate_meta(null, null),
+        'metatags' => generate_meta(null, null, null),
         'breadcrumb' => '<a href="' . site_url() . '">' . config('breadcrumb.home') . '</a> &#187; ' . i18n('This_page_doesnt_exist'),
         'bodyclass' => 'error-404',
         'is_404' => true,
@@ -4057,7 +4057,7 @@ function generate_title($type = null, $object = null)
     }
 }
 
-function generate_meta($type = null, $object = null) 
+function generate_meta($type = null, $object = null, $page = null) 
 {
     $tags = '';
     $defaultImg = config('default.image');
@@ -4070,14 +4070,14 @@ function generate_meta($type = null, $object = null)
     if (is_null($object)) {
         if ($type == 'is_blog') {
             $tags .= '<title>'. generate_title('is_blog', null) .'</title>' . "\n";
-            $tags .= '<link rel="canonical" href="'. site_url() . blog_path() .'" />' . "\n";
+            $tags .= '<link rel="canonical" href="'. site_url() . blog_path() . $page .'" />' . "\n";
             $tags .= '<meta name="description" content="'. blog_title() . ' ' . blog_string() .'"/>' . "\n";
             $tags .= '<meta property="og:title" content="'. safe_html(generate_title('is_blog', null)) . '" />' . "\n";
             $tags .= '<meta property="og:description" content="'. blog_title() . ' ' . blog_string() .'" />' . "\n";
             $tags .= '<meta property="og:url" content="'. site_url() . blog_path() .'" />' . "\n";
         } else {
             $tags .= '<title>'. generate_title('is_front', null) .'</title>' . "\n";
-            $tags .= '<link rel="canonical" href="'. site_url() .'" />' . "\n";
+            $tags .= '<link rel="canonical" href="'. site_url() . $page .'" />' . "\n";
             $tags .= '<meta name="description" content="'. safe_html(strip_tags(blog_description())) .'"/>' . "\n";
             $tags .= '<meta property="og:title" content="'. safe_html(generate_title('is_front', null)) . '" />' . "\n";
             $tags .= '<meta property="og:description" content="'. safe_html(strip_tags(blog_description())) .'" />' . "\n";
@@ -4117,7 +4117,7 @@ function generate_meta($type = null, $object = null)
         } else {
             $tags .= '<title>'. generate_title($type , $object) .'</title>' . "\n";
         }
-        $tags .= '<link rel="canonical" href="'. $object->url .'" />' . "\n";
+        $tags .= '<link rel="canonical" href="'. $object->url . $page .'" />' . "\n";
         $tags .= '<meta name="description" content="'. safe_html($object->description) .'"/>' . "\n";
         if(!empty($facebook)) {
             $tags .= '<meta property="article:publisher" content="'. $facebook .'" />' . "\n";
