@@ -764,6 +764,7 @@ post('/add/content', function () {
     if(!login()) {
         $login = site_url() . 'login';
         header("location: $login");
+        die;
     }
     
     $field = array();
@@ -951,6 +952,7 @@ post('/add/page', function () {
     if(!login()) {
         $login = site_url() . 'login';
         header("location: $login");
+        die;
     }
     
     $field = array();
@@ -1193,6 +1195,7 @@ post('/add/category', function () {
     if(!login()) {
         $login = site_url() . 'login';
         header("location: $login");
+        die;
     }
     $proper = is_csrf_proper(from($_REQUEST, 'csrf_token'));
     $title = from($_REQUEST, 'title');
@@ -1775,6 +1778,7 @@ post('/admin/import', function () {
     if(!login()) {
         $login = site_url() . 'login';
         header("location: $login");
+        die;
     }
     $proper = is_csrf_proper(from($_REQUEST, 'csrf_token'));
     $url = from($_REQUEST, 'url');
@@ -4796,6 +4800,7 @@ post('/:static/add', function ($static) {
     if(!login()) {
         $login = site_url() . 'login';
         header("location: $login");
+        die;
     }
     
     $field = array();
