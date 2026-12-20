@@ -253,29 +253,31 @@ function add_content($title, $tag, $url, $content, $user, $draft, $category, $ty
 
         $oldfile = $oldfile;
         $newfile = $dir . $filename;
+        $allowedDir = getcwd() . DIRECTORY_SEPARATOR . 'content';
         if ($oldfile !== $newfile && !is_null($autoSave)) {
             if (file_exists($oldfile)) {
-                
-                rename($oldfile, $newfile);
-                
-                if (config('fulltext.search') == "true") {
-                
-                    if (file_exists($searchFile)) {
-                        $search = json_decode(file_get_data($searchFile), true);
-                    }
-                    $old_filename = pathinfo($oldfile, PATHINFO_FILENAME);
-                    $old_ex = explode('_', $old_filename);
-                    $old_url = $old_ex[2];
-                    $oKey = 'post_' . $old_url;
-                    $nKey = 'post_' . $post_url;
-                    if ($old_url != $post_url) {
-                        if (isset($search[$oKey])) {
-                            $arr = replace_key($search, $oKey, $nKey);
-                            $arr[$nKey] = $post_content;
-                            save_json_pretty($searchFile, $arr);
+                if (isPathAllowed($oldfile, $allowedDir)) {
+                    rename($oldfile, $newfile);
+                    
+                    if (config('fulltext.search') == "true") {
+                    
+                        if (file_exists($searchFile)) {
+                            $search = json_decode(file_get_data($searchFile), true);
                         }
+                        $old_filename = pathinfo($oldfile, PATHINFO_FILENAME);
+                        $old_ex = explode('_', $old_filename);
+                        $old_url = $old_ex[2];
+                        $oKey = 'post_' . $old_url;
+                        $nKey = 'post_' . $post_url;
+                        if ($old_url != $post_url) {
+                            if (isset($search[$oKey])) {
+                                $arr = replace_key($search, $oKey, $nKey);
+                                $arr[$nKey] = $post_content;
+                                save_json_pretty($searchFile, $arr);
+                            }
+                        }
+                    
                     }
-                
                 }
                 
             }
@@ -674,9 +676,12 @@ function add_page($title, $url, $content, $draft, $description = null, $autoSave
             
             $oldfile = $oldfile;
             $newfile = $dirDraft . $filename;
+            $allowedDir = getcwd() . DIRECTORY_SEPARATOR . 'content';
             if ($oldfile !== $newfile && !is_null($autoSave)) {
                 if (file_exists($oldfile)) {
-                    rename($oldfile, $newfile);
+                    if (isPathAllowed($oldfile, $allowedDir)) {
+                        rename($oldfile, $newfile);
+                    }
                 }
             }
             file_put_contents($newfile, print_r($post_content, true), LOCK_EX);
@@ -770,9 +775,12 @@ function add_sub_page($title, $url, $content, $static, $draft, $description = nu
             
             $oldfile = $oldfile;
             $newfile = $dirDraft . $filename;
+            $allowedDir = getcwd() . DIRECTORY_SEPARATOR . 'content';
             if ($oldfile !== $newfile && !is_null($autoSave)) {
                 if (file_exists($oldfile)) {
-                    rename($oldfile, $newfile);
+                    if (isPathAllowed($oldfile, $allowedDir)) {
+                        rename($oldfile, $newfile);
+                    }
                 }
             }
             file_put_contents($newfile, print_r($post_content, true), LOCK_EX);
@@ -995,6 +1003,11 @@ function add_category($title, $url, $content, $description = null)
 // Edit category
 function edit_category($title, $url, $content, $oldfile, $destination = null, $description = null)
 {
+    // Check whether the file is inside the allowed directory
+    $allowedDir = getcwd() . DIRECTORY_SEPARATOR . 'content';
+    if (!isPathAllowed($oldfile, $allowedDir)) {
+        return;
+    }
     $dir = pathinfo($oldfile, PATHINFO_DIRNAME);
 
     $post_title = safe_html($title);
