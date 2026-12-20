@@ -2755,7 +2755,7 @@ function parseNode($node, $child = null)
             }
         }
 
-        $li .= '<a class="nav-link" href="'.htmlspecialchars(slashUrl($node->slug), FILTER_SANITIZE_URL).'" '.$target.'>'.$node->name.'</a>';
+        $li .= '<a class="nav-link" href="'.htmlspecialchars($node->slug, FILTER_SANITIZE_URL).'" '.$target.'>'.$node->name.'</a>';
         if (isset($node->children)) {
             $li .= parseNodes($node->children, true, null);
         }
@@ -2781,7 +2781,7 @@ function parseNode($node, $child = null)
             }
         }
 
-        $li .= '<a class="nav-link dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" href="'.htmlspecialchars(slashUrl($node->slug), FILTER_SANITIZE_URL).'" '.$target.'>'.$node->name.'<b class="caret"></b></a>';
+        $li .= '<a class="nav-link dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" href="'.htmlspecialchars($node->slug, FILTER_SANITIZE_URL).'" '.$target.'>'.$node->name.'<b class="caret"></b></a>';
         if (isset($node->children)) {
             $li .= parseNodes($node->children, true, null);
         }
