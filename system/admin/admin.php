@@ -7,6 +7,11 @@ use \Michelf\MarkdownExtra;
 function user($key, $user = null)
 {
     $value = 'config/users/' . $user . '.ini';
+    $allowedDir = getcwd() . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'users';
+    if (!isPathAllowed($value, $allowedDir)) {
+        return;
+    }
+	
     static $_config = array();
     if (file_exists($value)) {
         $_config = parse_ini_file($value, true);
@@ -259,30 +264,32 @@ function add_content($title, $tag, $url, $content, $user, $draft, $category, $ty
 
         $oldfile = $oldfile;
         $newfile = $dir . $filename;
+        $user = $_SESSION[site_url()]['user'];
+        $allowedDir = getcwd() . DIRECTORY_SEPARATOR . 'content' . DIRECTORY_SEPARATOR . $user;
         if ($oldfile !== $newfile && !is_null($autoSave)) {
             if (file_exists($oldfile)) {
-
-                rename($oldfile, $newfile);
-                rename_comments($oldfile, $newfile);
-
-                if (config('fulltext.search') == "true") {
-                
-                    if (file_exists($searchFile)) {
-                        $search = json_decode(file_get_data($searchFile), true);
-                    }
-                    $old_filename = pathinfo($oldfile, PATHINFO_FILENAME);
-                    $old_ex = explode('_', $old_filename);
-                    $old_url = $old_ex[2];
-                    $oKey = 'post_' . $old_url;
-                    $nKey = 'post_' . $post_url;
-                    if ($old_url != $post_url) {
-                        if (isset($search[$oKey])) {
-                            $arr = replace_key($search, $oKey, $nKey);
-                            $arr[$nKey] = $post_content;
-                            save_json_pretty($searchFile, $arr);
+                if (isPathAllowed($oldfile, $allowedDir)) {
+                    rename($oldfile, $newfile);
+                    
+                    if (config('fulltext.search') == "true") {
+                    
+                        if (file_exists($searchFile)) {
+                            $search = json_decode(file_get_data($searchFile), true);
                         }
+                        $old_filename = pathinfo($oldfile, PATHINFO_FILENAME);
+                        $old_ex = explode('_', $old_filename);
+                        $old_url = $old_ex[2];
+                        $oKey = 'post_' . $old_url;
+                        $nKey = 'post_' . $post_url;
+                        if ($old_url != $post_url) {
+                            if (isset($search[$oKey])) {
+                                $arr = replace_key($search, $oKey, $nKey);
+                                $arr[$nKey] = $post_content;
+                                save_json_pretty($searchFile, $arr);
+                            }
+                        }
+                    
                     }
-                
                 }
                 
             }
@@ -334,6 +341,17 @@ function add_content($title, $tag, $url, $content, $user, $draft, $category, $ty
 // Edit content
 function edit_content($title, $tag, $url, $content, $oldfile, $revertPost, $publishDraft, $category, $type, $destination = null, $description = null, $date = null, $media = null, $autoSave = null, $field = null)
 {
+    $user = $_SESSION[site_url()]['user'];
+    $role = user('role', $user);
+    $allowedDir = getcwd() . DIRECTORY_SEPARATOR . 'content';
+
+    if ($role !== 'editor' && $role !== 'admin') {
+        $allowedDir .= DIRECTORY_SEPARATOR . $user;
+    }
+
+    if (!isPathAllowed($oldfile, $allowedDir)) {
+        return;
+    }
     $tag = explode(',', preg_replace("/\s*,\s*/", ",", rtrim($tag, ',')));
     $tag = array_filter(array_unique($tag));
     $tagslang = "content/data/tags.lang";
@@ -803,6 +821,11 @@ function add_sub_page($title, $url, $content, $static, $draft, $description = nu
 // Edit static page and sub page
 function edit_page($title, $url, $content, $oldfile, $revertPage, $publishDraft, $destination = null, $description = null, $static = null, $autoSave = null, $field = null)
 {
+    // Check whether the file is inside the allowed directory
+    $allowedDir = getcwd() . DIRECTORY_SEPARATOR . 'content' . DIRECTORY_SEPARATOR . 'static';
+    if (!isPathAllowed($oldfile, $allowedDir)) {
+        return;
+    }
     $dir = pathinfo($oldfile, PATHINFO_DIRNAME);
     $fn = explode('.', pathinfo($oldfile, PATHINFO_FILENAME));
     if (isset($fn[1])) {
@@ -1006,6 +1029,11 @@ function add_category($title, $url, $content, $description = null)
 // Edit category
 function edit_category($title, $url, $content, $oldfile, $destination = null, $description = null)
 {
+    // Check whether the file is inside the allowed directory
+    $allowedDir = getcwd() . DIRECTORY_SEPARATOR . 'content' . DIRECTORY_SEPARATOR . 'data' . DIRECTORY_SEPARATOR . 'category';
+    if (!isPathAllowed($oldfile, $allowedDir)) {
+        return;
+    }
     $dir = pathinfo($oldfile, PATHINFO_DIRNAME);
 
     $post_title = safe_html($title);
@@ -1140,23 +1168,13 @@ function delete_post($file, $destination)
     $role = user('role', $user);
     $arr = explode('/', $file);
     
-    // realpath resolves all traversal operations like ../
-    $realFilePath = realpath($file);
+    $allowedDir = getcwd() . DIRECTORY_SEPARATOR . 'content';
 
-    // realpath returns an empty string if the file does not exist
-    if ($realFilePath == '') {
-        return;
+    if ($role !== 'editor' && $role !== 'admin') {
+        $allowedDir .= DIRECTORY_SEPARATOR . $user;
     }
 
-    // get the current project working directory
-    $cwd = getcwd();
-
-    // content directory relative to the current project working directory
-    $contentDir = $cwd . DIRECTORY_SEPARATOR . 'content';
-
-    // if the file path does not start with $contentDir, it means its accessing
-    // files in folders other than content
-    if (strpos($realFilePath, $contentDir) !== 0) {
+    if (!isPathAllowed($oldfile, $allowedDir)) {
         return;
     }
 
@@ -1191,23 +1209,9 @@ function delete_page($file, $destination)
     $user = $_SESSION[site_url()]['user'];
     $role = user('role', $user);
     
-    // realpath resolves all traversal operations like ../
-    $realFilePath = realpath($file);
-
-    // realpath returns an empty string if the file does not exist
-    if ($realFilePath == '') {
-        return;
-    }
-
-    // get the current project working directory
-    $cwd = getcwd();
-
-    // content directory relative to the current project working directory
-    $contentDir = $cwd . DIRECTORY_SEPARATOR . 'content';
-
-    // if the file path does not start with $contentDir, it means its accessing
-    // files in folders other than content
-    if (strpos($realFilePath, $contentDir) !== 0) {
+    // Check whether the file is inside the allowed directory
+    $allowedDir = getcwd() . DIRECTORY_SEPARATOR . 'content' . DIRECTORY_SEPARATOR . 'static';
+    if (!isPathAllowed($oldfile, $allowedDir)) {
         return;
     }
 
