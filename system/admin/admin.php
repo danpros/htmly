@@ -1174,7 +1174,7 @@ function delete_post($file, $destination)
         $allowedDir .= DIRECTORY_SEPARATOR . $user;
     }
 
-    if (!isPathAllowed($oldfile, $allowedDir)) {
+    if (!isPathAllowed($file, $allowedDir)) {
         return;
     }
 
@@ -1211,7 +1211,7 @@ function delete_page($file, $destination)
     
     // Check whether the file is inside the allowed directory
     $allowedDir = getcwd() . DIRECTORY_SEPARATOR . 'content' . DIRECTORY_SEPARATOR . 'static';
-    if (!isPathAllowed($oldfile, $allowedDir)) {
+    if (!isPathAllowed($file, $allowedDir)) {
         return;
     }
 
