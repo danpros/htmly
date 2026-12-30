@@ -832,7 +832,9 @@ post('/add/content', function () {
     $date = from($_REQUEST, 'date');
     $time = from($_REQUEST, 'time');
     $dateTime = null;
-    if ($date !== null && $time !== null) {
+    if (empty($date) && empty($time)) {
+        $dateTime = date('Y-m-d') . ' ' . date('H:i:s');
+    } else {
         $dateTime = $date . ' ' . $time;
     }
     if (empty($url)) {
@@ -4609,7 +4611,9 @@ post('/'. permalink_type() .'/:name/edit', function () {
     $revertPost = from($_REQUEST, 'revertpost');
     $publishDraft = from($_REQUEST, 'publishdraft');
     $category = from($_REQUEST, 'category');
-    if ($date !== null && $time !== null) {
+    if (empty($date) && empty($time)) {
+        $dateTime = date('Y-m-d') . ' ' . date('H:i:s');
+    } else {
         $dateTime = $date . ' ' . $time;
     }
     
@@ -5887,7 +5891,9 @@ post('/:year/:month/:name/edit', function () {
     $revertPost = from($_REQUEST, 'revertpost');
     $publishDraft = from($_REQUEST, 'publishdraft');
     $category = from($_REQUEST, 'category');
-    if ($date !== null && $time !== null) {
+    if (empty($date) && empty($time)) {
+        $dateTime = date('Y-m-d') . ' ' . date('H:i:s');
+    } else {
         $dateTime = $date . ' ' . $time;
     }
     
