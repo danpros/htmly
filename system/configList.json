@@ -48,6 +48,7 @@
     "login.protect.system",
     "login.protect.public",
     "login.protect.private",
+    "session.ip.validation",
     "posts.perpage",
     "category.perpage",
     "tag.perpage",
