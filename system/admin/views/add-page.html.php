@@ -5,13 +5,13 @@
 $fields = array();
 if ($type == 'is_page') {
     $field_file = 'content/data/field/page.json';
-    if (vfs_exists($field_file)) {
-        $fields = json_decode(vfs_get($field_file));
+    if (file_exists($field_file)) {
+        $fields = json_decode(file_get_contents($field_file, true));
     }
 } elseif ($type == 'is_subpage') {
     $field_file = 'content/data/field/subpage.json';
-    if (vfs_exists($field_file)) {
-        $fields = json_decode(vfs_get($field_file));
+    if (file_exists($field_file)) {
+        $fields = json_decode(file_get_contents($field_file, true));
     }
 }
 
