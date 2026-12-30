@@ -2139,3 +2139,27 @@ function get_url_from_file($file)
     // If none of the above patterns match, return null
     return null;
 }
+
+function isPathAllowed($file, $allowedDir)
+{
+    // Resolve the actual file and directory paths
+    $realFilePath = realpath($file);
+    $realAllowedDir = realpath($allowedDir);
+
+    // Return false if either path does not exist
+    if ($realFilePath === false || $realAllowedDir === false) {
+        return false;
+    }
+
+    // Ensure the allowed path is a directory
+    if (!is_dir($realAllowedDir)) {
+        return false;
+    }
+
+    // Add directory separator to prevent partial matches
+    $realAllowedDir = rtrim($realAllowedDir, DIRECTORY_SEPARATOR)
+        . DIRECTORY_SEPARATOR;
+
+    // Check whether the file is inside the allowed directory
+    return strpos($realFilePath, $realAllowedDir) === 0;
+}
